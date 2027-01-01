@@ -1,0 +1,69 @@
+# 🚗 Avtomobil moyi almashtirish uchun dastur (Uzbekcha Prompt)
+
+> **Maqsad**: Avtomobil moyi almashtirish xizmatlarini boshqarish uchun to‘liq ishchi dastur yaratish. Promptni sizning AI modelga berishingiz va to‘liq dastur kodini yaratishingiz kutilmoqda.
+
+---
+
+## 1. Dastur talablari
+
+1. **Mijozlar boshqaruvi**
+   * Mijoz nomi, telefon, email.
+   * Mijozga tegishli barcha avtomobillarni ko‘rish va qo‘shish.
+
+2. **Avtomobillar boshqaruvi**
+   * Marka, model, yil, VIN, egasi (mijoz ID).
+   * Mijozga bog‘lanishi va barcha xizmatlar bilan bog‘liqligi.
+
+3. **Moy va boshqa mahsulotlar**
+   * Mahsulot nomi, tavsifi, narxi, mavjud miqdori.
+   * Mahsulotlar bazasidan foydalanish.
+
+4. **Moy o‘tkazish (Oil Change) yozuvi**
+   * Avtomobil ID, mahsulot ID, sana, hozirgi km, keyingi km oralig‘i, to‘lanilgan summa.
+   * So‘nggi yozuvdan keyingi kmni hisoblash uchun endpoint.
+
+5. **Hisobotlar**
+   * Har bir avtomobil uchun keyingi moy o‘tkazish km‑sini ko‘rsatish.
+   * Mijoz bo‘yicha umumiy xarajatlar.
+
+6. **API va Frontend**
+   * RESTful API (FastAPI)
+   * CORS‑ni yoqish.
+   * JSON‑da kirish/chiqish.
+
+## 2. Texnik talablarga
+
+- Python 3.10+
+- FastAPI
+- SQLAlchemy (SQLite‑ga mos)
+- Pydantic
+- Uvicorn
+
+## 3. Prompt strukturasi
+
+1. **Dastur tavsifi**: maqsad va funksiyalar.
+2. **Entity‑lar**: Product, Customer, Vehicle, OilChange.
+3. **Endpoint‑lar**: CRUD + report.
+4. **Database**: ORM, migrations.
+5. **Qo‘shimcha**: error handling, validation.
+
+## 4. Misol
+
+> *Create Product* – `POST /products/` with body: `{ "name": "Motor Oil 5W-30", "price": 35000, "quantity": 100 }`.
+
+> *Create Oil Change* – `POST /oil_changes/` with body: `{ "vehicle_id": 1, "product_id": 1, "date": "2024-12-01T10:00:00Z", "mileage_at_change": 20000, "interval_km": 5000, "price_paid": 35000 }`.
+
+> *Report Next Due* – `GET /reports/next_interval/1` returns `{ "vehicle_id": 1, "next_due_km": 25000 }`.
+
+---
+
+> **Eslatma**: Dastur kodini to‘liq, har bir endpoint, model va skema bilan birgalikda yozing. Kodni `backend/` papkasida saqlang va `frontend/` uchun alohida fayllar yaratish tavsiya etiladi.
+
+---
+
+> **Xulosa**: AI modelga bu promptni berib, to‘liq ishlaydigan Python backend va SQLAlchemy asosidagi ma'lumotlar bazasini yarating. Frontendga ham kerakli ishni yozing.
+
+---
+
+*Endi AI modelga bu promptni bering va to‘liq dastur kodini yarating.*
+

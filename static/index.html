@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rem-Ai · Autonomous Engineering Studio</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --bg-elevated: rgba(17, 23, 36, 0.82);
+      --bg-glass: rgba(24, 32, 50, 0.58);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --radius: 14px;
+      --font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(800px 500px at 90% 10%, rgba(129, 140, 248, 0.11), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+    .brand-logo {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      font-weight: 800; color: #050811; font-size: 15px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+    .brand-title { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .status-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.off { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .section-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); padding: 0 4px;
+    }
+    select, .btn {
+      width: 100%;
+      background: var(--bg-glass);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    select:hover, .btn:hover { border-color: var(--border-strong); background: rgba(30, 41, 59, 0.8); }
+
+    .skills-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-chip {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .skill-chip:hover { background: rgba(56, 189, 248, 0.2); transform: translateY(-1px); }
+
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Main area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+    }
+    .topbar {
+      height: 54px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.6);
+      backdrop-filter: blur(12px);
+    }
+    .topbar-path { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+    .chat-inner {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Welcome */
+    .welcome {
+      margin: 40px auto 10px;
+      text-align: center;
+      max-width: 680px;
+    }
+    .welcome h1 {
+      font-size: 28px; font-weight: 700; letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc, #a5b4fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .welcome p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+    .cards {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: left;
+    }
+    .card {
+      padding: 14px 16px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .card-title { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; color: #f1f5f9; }
+    .card-desc { font-size: 12px; color: var(--muted); }
+
+    /* Messages */
+    .msg { display: flex; flex-direction: column; gap: 8px; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 78%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.16));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 12px 16px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg-user-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .msg-user-imgs img { max-height: 140px; border-radius: 10px; border: 1px solid var(--border); }
+
+    .msg-ai {
+      align-self: flex-start;
+      width: 100%;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .msg-ai-body p { margin-bottom: 10px; }
+    .msg-ai-body p:last-child { margin-bottom: 0; }
+    .msg-ai-body ul, .msg-ai-body ol { padding-left: 20px; margin-bottom: 10px; }
+    .msg-ai-body code {
+      font-family: var(--mono); font-size: 12.5px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 2px 6px; border-radius: 6px; color: #7dd3fc;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 10px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #050811;
+    }
+    .code-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 12px; background: rgba(30, 41, 59, 0.6);
+      font-size: 11px; color: var(--muted); font-family: var(--mono);
+    }
+    .copy-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--text);
+      padding: 2px 8px; border-radius: 6px; font-size: 11px; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .code-wrap pre {
+      padding: 12px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.5;
+    }
+
+    /* Tool & Interactive cards */
+    .tool-card {
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(10, 14, 24, 0.75);
+      overflow: hidden;
+    }
+    .tool-head {
+      padding: 8px 12px;
+      font-family: var(--mono); font-size: 12px; color: #c4b5fd;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer;
+    }
+    .tool-body {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      white-space: pre-wrap; max-height: 240px; overflow-y: auto;
+    }
+    .diff-add { color: #34d399; }
+    .diff-del { color: #f87171; }
+
+    .prompt-card {
+      margin: 10px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(251, 191, 36, 0.07);
+    }
+    .prompt-title { font-weight: 600; font-size: 13.5px; margin-bottom: 10px; color: #fde68a; }
+    .prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-btn {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: rgba(56, 189, 248, 0.14); color: #e0f2fe;
+      font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .opt-btn:hover { background: rgba(56, 189, 248, 0.28); }
+    .opt-btn.danger { border-color: rgba(248, 113, 113, 0.45); background: rgba(248, 113, 113, 0.14); color: #fecaca; }
+
+    /* Input Composer */
+    .composer-wrap {
+      padding: 12px 24px 20px;
+      background: linear-gradient(to top, var(--bg) 60%, transparent);
+    }
+    .composer {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s;
+    }
+    .composer:focus-within, .composer.dragover { border-color: var(--accent); }
+    .img-previews { display: flex; flex-wrap: wrap; gap: 8px; }
+    .img-chip {
+      position: relative; display: inline-block;
+    }
+    .img-chip img { height: 58px; border-radius: 8px; border: 1px solid var(--border); }
+    .img-chip button {
+      position: absolute; top: -6px; right: -6px;
+      width: 18px; height: 18px; border-radius: 50%; border: none;
+      background: var(--red); color: #fff; font-size: 11px; cursor: pointer;
+    }
+    .composer-row { display: flex; align-items: flex-end; gap: 8px; }
+    textarea {
+      flex: 1;
+      background: transparent; border: none; outline: none; resize: none;
+      color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.5;
+      max-height: 160px; padding: 6px 4px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-glass);
+      color: var(--text); cursor: pointer; display: grid; place-items: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .send-btn {
+      height: 36px; padding: 0 16px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811; font-weight: 700; font-size: 13px; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">R</div>
+      <div>
+        <div class="brand-title">Rem-Ai</div>
+        <div class="brand-sub">Autonomous Agent v2</div>
+      </div>
+    </div>
+
+    <div class="status-pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Ulanmoqda...</span>
+    </div>
+
+    <div>
+      <div class="section-label" style="margin-bottom:6px;">Model</div>
+      <select id="modelSelect"></select>
+    </div>
+
+    <div>
+      <div class="section-label" style="margin-bottom:8px;">Skills</div>
+      <div class="skills-grid">
+        <span class="skill-chip" onclick="useSkill('coding')">⚡ Coding</span>
+        <span class="skill-chip" onclick="useSkill('cybersecurity')">🛡 Cybersecurity</span>
+        <span class="skill-chip" onclick="useSkill('design')">🎨 Design</span>
+        <span class="skill-chip" onclick="useSkill('office')">📊 Office</span>
+        <span class="skill-chip" onclick="useSkill('uzbek_research')">🌐 Uzbek & Research</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn" onclick="clearChat()">🗑 Suhbatni tozalash</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <span style="font-weight:600; font-size:14px;">Autonomous Workspace</span>
+      <span class="topbar-path" id="cwdLabel">...</span>
+    </header>
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-inner" id="chatInner">
+        <div class="welcome" id="welcomeBox">
+          <h1>Salom! Men Rem-Ai</h1>
+          <p>Kod yozish, Cybersecurity audit, UI/SVG Dizayn, Office (Excel/Word/PPTX/PDF) va Internet Research bo'yicha avtonom yordamchingiz. Matn yoki rasmni <b>Ctrl+V</b> bilan paste qiling!</p>
+          <div class="cards">
+            <div class="card" onclick="quickPrompt('Ish stolidagi hisobot faylini topib o\'qib ber')">
+              <div class="card-title">📁 Ish stolida aqlli qidiruv</div>
+              <div class="card-desc">Lotincha so'rasangiz ham kirilcha fayllarni topadi va tasdiqlaydi</div>
+            </div>
+            <div class="card" onclick="quickPrompt('Zamonaviy dark glassmorphism dashboard HTML/CSS dizayn chizib ber')">
+              <div class="card-title">🎨 UI & SVG Dizayn</div>
+              <div class="card-desc">Zamonaviy web interfeys, SVG logo va diagrammalar yaratadi</div>
+            </div>
+            <div class="card" onclick="quickPrompt('Loyihadagi barcha fayllarni cybersecurity audit qil')">
+              <div class="card-title">🛡 Cybersecurity Audit</div>
+              <div class="card-desc">SQLi, XSS, maxfiy kalitlar va xavfli kodlarni tekshiradi</div>
+            </div>
+            <div class="card" onclick="quickPrompt('Internetdan 2026 yildagi eng yaxshi Python web frameworklar haqida research qil')">
+              <div class="card-title">🌐 Internet Research</div>
+              <div class="card-desc">Internet bo'lsa qidirib, sahifalarni o'qib xulosa beradi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer" id="composer">
+        <div class="img-previews" id="imgPreviews"></div>
+        <div class="composer-row">
+          <input type="file" id="fileInput" accept="image/*" multiple hidden />
+          <button class="icon-btn" title="Rasm yuklash" onclick="document.getElementById('fileInput').click()">🖼</button>
+          <textarea id="promptInput" rows="1" placeholder="Xabar yozing yoki rasm/matn paste qiling (Ctrl+V)..."></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">Yuborish</button>
+        </div>
+      </div>
+      <div class="hint">Ctrl+V: matn va skrinshot paste · Enter: yuborish · Shift+Enter: yangi qator</div>
+    </div>
+  </main>
+
+  <script>
+    const chatInner = document.getElementById('chatInner');
+    const chatScroll = document.getElementById('chatScroll');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const modelSelect = document.getElementById('modelSelect');
+    const imgPreviews = document.getElementById('imgPreviews');
+    const composer = document.getElementById('composer');
+    const fileInput = document.getElementById('fileInput');
+    let pendingImages = [];
+    let isStreaming = false;
+
+    async function loadStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        document.getElementById('cwdLabel').textContent = data.cwd || '';
+        const dot = document.getElementById('statusDot');
+        const st = document.getElementById('statusText');
+        if (data.ollama_ok) {
+          dot.classList.remove('off');
+          st.textContent = 'Ollama tayyor';
+        } else {
+          dot.classList.add('off');
+          st.textContent = 'Ollama ulanmagan';
+        }
+        const all = Array.from(new Set([data.active_model, ...(data.installed_models || []), ...(data.recommended_models || [])]));
+        modelSelect.innerHTML = all.map(m => `<option value="${m}" ${m === data.active_model ? 'selected' : ''}>${m}</option>`).join('');
+      } catch (e) {
+        document.getElementById('statusText').textContent = 'Server xatosi';
+      }
+    }
+
+    modelSelect.addEventListener('change', async () => {
+      await fetch('/api/model', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: modelSelect.value })
+      });
+    });
+
+    function useSkill(name) {
+      promptInput.value = `[Skill: ${name}] ` + promptInput.value;
+      promptInput.focus();
+    }
+
+    function quickPrompt(txt) {
+      promptInput.value = txt;
+      sendMessage();
+    }
+
+    async function clearChat() {
+      await fetch('/api/clear', { method: 'POST' });
+      chatInner.innerHTML = '';
+    }
+
+    function addImages(files) {
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) continue;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingImages.push(reader.result);
+          renderPreviews();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function renderPreviews() {
+      imgPreviews.innerHTML = pendingImages.map((src, i) => `
+        <div class="img-chip">
+          <img src="${src}" />
+          <button onclick="pendingImages.splice(${i},1);renderPreviews()">×</button>
+        </div>
+      `).join('');
+    }
+
+    fileInput.addEventListener('change', (e) => addImages(e.target.files));
+
+    // Ctrl+V paste support for BOTH images and text
+    document.addEventListener('paste', (e) => {
+      const items = (e.clipboardData || window.clipboardData)?.items || [];
+      const imgs = [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          imgs.push(item.getAsFile());
+        }
+      }
+      if (imgs.length) {
+        e.preventDefault();
+        addImages(imgs);
+      }
+    });
+
+    composer.addEventListener('dragover', (e) => { e.preventDefault(); composer.classList.add('dragover'); });
+    composer.addEventListener('dragleave', () => composer.classList.remove('dragover'));
+    composer.addEventListener('drop', (e) => {
+      e.preventDefault(); composer.classList.remove('dragover');
+      if (e.dataTransfer?.files?.length) addImages(e.dataTransfer.files);
+    });
+
+    promptInput.addEventListener('input', () => {
+      promptInput.style.height = 'auto';
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + 'px';
+    });
+
+    promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    function escHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMarkdown(text) {
+      const parts = text.split(/```(\w*)\n([\s\S]*?)```/g);
+      let html = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (i % 3 === 0) {
+          let chunk = escHtml(parts[i]);
+          chunk = chunk.replace(/`([^`]+)`/g, '<code>$1</code>');
+          chunk = chunk.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          chunk = chunk.replace(/\n/g, '<br/>');
+          html += `<span>${chunk}</span>`;
+        } else if (i % 3 === 1) {
+          const lang = parts[i] || 'text';
+          const code = parts[i + 1] || '';
+          const id = 'c_' + Math.random().toString(36).slice(2, 9);
+          html += `<div class="code-wrap"><div class="code-head"><span>${escHtml(lang)}</span><button class="copy-btn" onclick="copyCode('${id}')">Nusxalash</button></div><pre id="${id}">${escHtml(code)}</pre></div>`;
+          i++;
+        }
+      }
+      return html;
+    }
+
+    window.copyCode = (id) => {
+      const el = document.getElementById(id);
+      if (el) navigator.clipboard.writeText(el.textContent);
+    };
+
+    function scrollBottom() {
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    async function sendPromptReply(promptId, answer, cardEl) {
+      await fetch('/api/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt_id: promptId, answer })
+      });
+      cardEl.innerHTML = `<div class="prompt-title">✔ Tanlandi: ${escHtml(String(answer))}</div>`;
+    }
+
+    async function sendMessage() {
+      if (isStreaming) return;
+      const text = promptInput.value.trim();
+      const imgs = [...pendingImages];
+      if (!text && !imgs.length) return;
+
+      const welcome = document.getElementById('welcomeBox');
+      if (welcome) welcome.remove();
+
+      const uDiv = document.createElement('div');
+      uDiv.className = 'msg msg-user';
+      if (imgs.length) {
+        uDiv.innerHTML += `<div class="msg-user-imgs">${imgs.map(s => `<img src="${s}"/>`).join('')}</div>`;
+      }
+      if (text) uDiv.appendChild(document.createTextNode(text));
+      chatInner.appendChild(uDiv);
+
+      promptInput.value = '';
+      promptInput.style.height = 'auto';
+      pendingImages = [];
+      renderPreviews();
+      scrollBottom();
+
+      const aiWrap = document.createElement('div');
+      aiWrap.className = 'msg msg-ai';
+      const aiBody = document.createElement('div');
+      aiBody.className = 'msg-ai-body';
+      aiBody.innerHTML = '<span style="color:var(--muted)">O\'ylanmoqda...</span>';
+      aiWrap.appendChild(aiBody);
+      chatInner.appendChild(aiWrap);
+      scrollBottom();
+
+      isStreaming = true;
+      sendBtn.disabled = true;
+      let accText = '';
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, images: imgs })
+        });
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split('\n\n');
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const ev = JSON.parse(line.slice(6));
+            if (ev.type === 'stream_chunk') {
+              accText += ev.content;
+              aiBody.innerHTML = renderMarkdown(accText);
+              scrollBottom();
+            } else if (ev.type === 'tool_call') {
+              const tc = document.createElement('div');
+              tc.className = 'tool-card';
+              tc.innerHTML = `<div class="tool-head"><span>🛠 ${escHtml(ev.tool)}</span><span>bajarilmoqda...</span></div>`;
+              aiWrap.appendChild(tc);
+              scrollBottom();
+            } else if (ev.type === 'tool_result') {
+              const resStr = ev.result || '';
+              const tr = document.createElement('div');
+              tr.className = 'tool-card';
+              let bodyHtml = escHtml(resStr.slice(0, 1200));
+              if (resStr.includes('---DIFF---')) {
+                const diff = resStr.split('---DIFF---\n')[1]?.split('\n---ENDDIFF---')[0] || '';
+                bodyHtml = diff.split('\n').map(l => {
+                  if (l.startsWith('+')) return `<div class="diff-add">${escHtml(l)}</div>`;
+                  if (l.startsWith('-')) return `<div class="diff-del">${escHtml(l)}</div>`;
+                  return `<div>${escHtml(l)}</div>`;
+                }).join('');
+              }
+              tr.innerHTML = `<div class="tool-head"><span>↳ ${escHtml(ev.tool)} natijasi</span></div><div class="tool-body">${bodyHtml}</div>`;
+              aiWrap.appendChild(tr);
+              scrollBottom();
+            } else if (ev.type === 'ask_user') {
+              const card = document.createElement('div');
+              card.className = 'prompt-card';
+              card.innerHTML = `<div class="prompt-title">❓ ${escHtml(ev.question)}</div><div class="prompt-actions"></div>`;
+              const acts = card.querySelector('.prompt-actions');
+              (ev.options || ['Ha', "Yo'q"]).forEach(opt => {
+                const b = document.createElement('button');
+                b.className = 'opt-btn';
+                b.textContent = opt;
+                b.onclick = () => sendPromptReply(ev.prompt_id, opt, card);
+                acts.appendChild(b);
+              });
+              aiWrap.appendChild(card);
+              scrollBottom();
+            } else if (ev.type === 'confirm_command') {
+              const card = document.createElement('div');
+              card.className = 'prompt-card';
+              card.innerHTML = `<div class="prompt-title">⚠ Buyruqni bajarishga ruxsat berasizmi?</div><pre style="margin-bottom:10px;font-family:var(--mono);font-size:12px;">${escHtml(ev.command)}</pre><div class="prompt-actions"></div>`;
+              const acts = card.querySelector('.prompt-actions');
+              const yes = document.createElement('button');
+              yes.className = 'opt-btn'; yes.textContent = 'Ruxsat berish';
+              yes.onclick = () => sendPromptReply(ev.prompt_id, 'yes', card);
+              const no = document.createElement('button');
+              no.className = 'opt-btn danger'; no.textContent = 'Bekor qilish';
+              no.onclick = () => sendPromptReply(ev.prompt_id, 'no', card);
+              acts.appendChild(yes); acts.appendChild(no);
+              aiWrap.appendChild(card);
+              scrollBottom();
+            } else if (ev.type === 'error') {
+              aiBody.innerHTML += `<div style="color:var(--red);margin-top:8px;">Xato: ${escHtml(ev.content)}</div>`;
+            }
+          }
+        }
+      } catch (err) {
+        aiBody.innerHTML += `<div style="color:var(--red)">Ulanish xatosi: ${escHtml(String(err))}</div>`;
+      } finally {
+        isStreaming = false;
+        sendBtn.disabled = false;
+        promptInput.focus();
+      }
+    }
+
+    loadStatus();
+  </script>
+</body>
+</html>
